@@ -7,7 +7,9 @@ https://api.cerebras.ai/v1). Model short names use the `cerebras-*` prefix, e.g.
 Entries are generated from the live model list by `sync_cerebras_models.py --write`.
 Existing entries are never overwritten or removed by the sync; edit pricing and tier
 by hand once confirmed on https://www.cerebras.ai/pricing. Pricing is USD per 1M tokens.
-Until confirmed, price_in/price_out stay 0 and tier stays "unknown".
+
+Developer tier (self-serve, pay-as-you-go) exposes exactly two models via /v1/models.
+All other models in Cerebras's catalog require a Dedicated (enterprise) contract.
 """
 
 CEREBRAS_MODELS: dict[str, dict] = {
@@ -15,22 +17,22 @@ CEREBRAS_MODELS: dict[str, dict] = {
         "model": 'gpt-oss-120b',
         "multimodal": False,
         "modalities": ['text'],
-        "tier": 'unknown',
-        "price_in": 0,
-        "price_out": 0,
+        "tier": 'standard',
+        "price_in": 0.35,
+        "price_out": 0.75,
         "ctx": None,
         "thinking_level": None,
-        "notes": 'Auto-added from Cerebras /v1/models; pricing and context to be confirmed',
+        "notes": 'OpenAI OSS 120B on Cerebras shared tier; ~3,000 tok/s. Text-only. Developer tier API.',
     },
     "cerebras-qwen-3.8-27b": {
         "model": 'qwen-3.8-27b',
-        "multimodal": False,
-        "modalities": ['text'],
-        "tier": 'unknown',
-        "price_in": 0,
-        "price_out": 0,
+        "multimodal": True,
+        "modalities": ['text', 'image'],
+        "tier": 'premium',
+        "price_in": 0.99,
+        "price_out": 1.49,
         "ctx": None,
         "thinking_level": None,
-        "notes": 'Auto-added from Cerebras /v1/models; pricing and context to be confirmed',
+        "notes": 'Alibaba Qwen 3.8 27B on Cerebras shared tier; ~1,850 tok/s. Vision-capable (image inputs). Developer tier API.',
     },
 }
