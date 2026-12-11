@@ -35,14 +35,14 @@ Browse results **without cloning** — mirrors of this repo’s playground on [n
 
 | Provider | Models | Active | Failed | Avg F1 | Best F1 | Best Model | Avg Fields | Avg Time(s) | Avg Cost($) |
 |----------|--------|--------|--------|--------|---------|------------|------------|-------------|-------------|
-| Doubleword | 48 | 46 | 2 | 0.839 | 0.948 | dw-muse-spark-open | 66.4/85 (78%) | 666.4 | 0.0669 |
+| Doubleword | 48 | 46 | 2 | 0.839 | 0.948 | dw-muse-spark-open | 66.4/85 (78%) | 666.4 | 0.0687 |
 | OpenRouter | 46 | 33 | 13 | 0.788 | 0.946 | gemini-3-pro | 59.9/85 (71%) | 1,037.9 | 0.1584 |
 | V7 Go | 33 | 33 | 0 | 0.833 | 0.852 | gpt4-1† | 62.8/85 (74%) | 123.8 | 0.0000 |
 | Google | 12 | 12 | 0 | 0.940 | 0.944 | google-gemini-3.8-flash | 77.3/85 (91%) | 158.0 | 0.2620 |
 
 † Same short label as `score.py` / the playground; TSV filenames and `extraction_stats.csv` use the full id `v7-go-agent-v2__gpt4-1`. **V7 cost** stays **0** in these aggregates until you set `price_in` / `price_out` in `config_models_v7.py`; **`batch_id`** in CSV is synthetic — see [V7 Go — Timing and cost](#v7-go--timing-and-cost).
 
-Doubleword’s snapshot **average** F1 among active models (0.839) edges OpenRouter’s (0.788), and Doubleword holds the highest **single-model** F1 (`dw-muse-spark-open`, 0.948 — global #1). `dw-deepseek-v4-pro-0813` is 2nd (0.947); OpenRouter’s `gemini-3-pro` is 3rd (0.946); `kimi-k3` and `kimi-k2.6` rank 4th/5th (0.944). **Google (direct)** benchmarks **12 active models** averaging F1 **0.940** (no failures); `google-gemini-3.8-flash` ties at rank 6 (F1=0.944); new `dw-kimi-k3.1-pro` enters at rank 8 (F1=0.944). **V7** averages **0.833** F1 with **no** failed runs among the 33 scored files. OpenRouter’s average is still reduced by free-tier failures; Doubleword’s average cost per active model (~$0.067) is lower than OpenRouter’s (~$0.158). V7 dollar totals stay at zero until pricing is mirrored into config (see [Auto-Sync Pricing](#auto-sync-pricing)).
+Doubleword’s snapshot **average** F1 among active models (0.839) edges OpenRouter’s (0.788), and Doubleword holds the highest **single-model** F1 (`dw-muse-spark-open`, 0.948 — global #1). `dw-deepseek-v4-pro-0813` is 2nd (0.947); OpenRouter’s `gemini-3-pro` is 3rd (0.946); `kimi-k3` and `kimi-k2.6` rank 4th/5th (0.944). **Google (direct)** benchmarks **12 active models** averaging F1 **0.940** (no failures); `google-gemini-3.8-flash` ties at rank 6 (F1=0.944); new `dw-kimi-k3.1-pro` enters at rank 8 (F1=0.944). **V7** averages **0.833** F1 with **no** failed runs among the 33 scored files. OpenRouter’s average is still reduced by free-tier failures; Doubleword’s average cost per active model (~$0.069) is lower than OpenRouter’s (~$0.158). V7 dollar totals stay at zero until pricing is mirrored into config (see [Auto-Sync Pricing](#auto-sync-pricing)).
 
 Historical `gemini-2.0-flash`, `gemini-2.5-flash`, `gemini-3-flash`, and `gemini-3-pro` rows predate per-call usage capture, so their displayed time/cost values are estimates rather than measured spend.
 
