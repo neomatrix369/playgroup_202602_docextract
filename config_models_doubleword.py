@@ -618,4 +618,39 @@ DOUBLEWORD_MODELS = {
         "notes":      "Kimi K3.1 Pro; verify pricing/tier/ctx/modalities",
     },
 
+    # ═══════════════════════════════════════════════════════════
+    #  AUTO-ADDED 2026-12-11 — prices/tier/ctx need review
+    # ═══════════════════════════════════════════════════════════
+
+    "dw-ergo": {
+        "model":      "Amazon-FMR/Ergo",
+        "multimodal": False,
+        "modalities": ["text"],
+        "tier":       "standard",       # TODO: verify
+        "price_in":   0.00, "price_out": 0.00,  # TODO: fill from pricing page
+        "ctx":        1_048_000,
+        "notes":      "",
+        "auto_added": True,
+    },
+    "dw-minimax-m3.1-flash": {
+        "model":      "MiniMaxAI/MiniMax-M3.1-Flash",
+        "multimodal": False,
+        "modalities": ["text"],
+        "tier":       "standard",       # TODO: verify
+        "price_in":   0.00, "price_out": 0.00,  # TODO: fill from pricing page
+        "ctx":        262_000,
+        "notes":      "",
+        "auto_added": True,
+    },
+    "dw-flint": {
+        "model":      "RecursiveSI/flint",
+        "multimodal": False,
+        "modalities": ["text"],
+        "tier":       "standard",       # TODO: verify
+        "price_in":   0.00, "price_out": 0.00,  # TODO: fill from pricing page
+        "ctx":        262_000,
+        "notes":      "",
+        "auto_added": True,
+    },
+
 }
