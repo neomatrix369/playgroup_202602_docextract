@@ -112,6 +112,7 @@ python sync_v7_go_agent_template.py
 - `dw-*` keys → Doubleword Batch API (`llm_doubleword.py`)
 - `v7-*` keys → V7 Go entity API (`llm_v7.py`)
 - `google-*` keys → Google DeepMind Gemini API (`llm_google.py`)
+- `cerebras-*` keys → Cerebras Inference Cloud, OpenAI-compatible (`llm_cerebras.py`)
 - Everything else → OpenRouter (`llm_openrouter.py`)
 
 All backends share a common interface in `extractor.py` but have different execution patterns:
@@ -128,6 +129,7 @@ All backends share a common interface in `extractor.py` but have different execu
 | `config_models_doubleword.py` | Doubleword | ⚠️ **Partial** (new-model stubs auto-added; pricing manual) | 35 |
 | `config_models_v7.py` | V7 Go | ❌ Manual | 32 |
 | `config_models_google.py` | Google DeepMind | ❌ Manual | 14 (12 active: 3 baselines + 9 thinking-level sweep variants; 2 deprecated) |
+| `config_models_cerebras.py` | Cerebras | ⚠️ Manual trigger (`sync_cerebras_models.py --write` appends stubs; never removes) | Populated from live `/v1/models` |
 
 **Doubleword sync — two independent mechanisms:**
 - **New-model detection** (always on for DW runs): `extractor.py` queries the DW Batch API `/v1/models` at startup. Any model not yet in `config_models_doubleword.py` is auto-appended as a stub (`auto_added: True`, price `0.00`, tier `standard`). Review price/tier/ctx after the run.
@@ -234,6 +236,9 @@ Per-document F1 is computed from field-level TP/FP/FN, then averaged across all 
 | `llm_v7.py` | V7 Go entity API client (async: create entity per row or Go Agent v2 flow with PDF upload) |
 | `llm_google.py` | Google DeepMind Gemini API client (sync per-row via `google-genai` SDK; requires `GEMINI_API_KEY`) |
 | `config_models_google.py` | Google DeepMind model registry — 14 entries prefixed `google-*` (12 active: 3 baselines + 9 thinking-level sweep variants `*-think-low/medium/high`; 2 deprecated: 2.5-pro → 3.1-pro, 2.5-flash → 3.8-flash). `thinking_level` field is passed as `reasoning_effort` kwarg to `chat.completions.create` in `llm_google.py`; `None` = no thinking config passed. |
+| `llm_cerebras.py` | Cerebras API client (sync per-row, OpenAI-compatible at `https://api.cerebras.ai/v1`); requires `CEREBRAS_API_KEY` |
+| `config_models_cerebras.py` | Cerebras model registry, `cerebras-*` keys; prices stay 0 / tier `unknown` until confirmed by hand |
+| `sync_cerebras_models.py` | `--probe` lists live Cerebras model ids; `--write` appends stubs for new ids (never removes entries) |
 | `score.py` | F1/Precision/Recall scorer with field-level similarity. No args → leaderboard; pass filename → verbose diff |
 | `playground.py` | Generates `which-models-extracted-playground.html` from `data/`. Paired table/chart views per tab; F1 + exact-match dual scoring. After regenerate, agents must run `/docextract-workflow` Playground Data Integrity Gate. |
 | `.claude/skills/docextract-workflow/` | Project workflow skill (`/docextract-workflow`): stage detection, cadence, and playground integrity checklist (`playground-integrity.md`). |
@@ -266,6 +271,11 @@ DOUBLEWORD_API_KEY=your-doubleword-api-key
 V7_GO_API_KEY=your-v7-api-key  # or V7_API_KEY
 V7_GO_WORKSPACE_ID=workspace-uuid
 V7_GO_AGENT_ID=agent-project-uuid
+```
+
+### Required for Cerebras
+```bash
+CEREBRAS_API_KEY=your-cerebras-api-key
 ```
 
 ### Optional V7 Go overrides
