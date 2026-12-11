@@ -414,6 +414,20 @@ Each active model has a **baseline** entry (no thinking config) plus **three thi
 | `pro` | `google-gemini-2.5-pro` | ⚠️ Deprecated (404) — use `google-gemini-3.1-pro` |
 | `flash` | `google-gemini-2.5-flash` | ⚠️ Deprecated (404) — use `google-gemini-3.8-flash` |
 
+#### Cerebras (`config_models_cerebras.py`)
+
+Prefixed with `cerebras-`. **2 models** served via the Cerebras Inference Cloud OpenAI-compatible API (`https://api.cerebras.ai/v1`). Requires `CEREBRAS_API_KEY`. Runs are synchronous (one request per row), same as OpenRouter and Google. Prices are USD/M from [cerebras.ai/pricing](https://www.cerebras.ai/pricing).
+
+Developer tier (self-serve, pay-as-you-go) exposes exactly two models via `/v1/models`; additional models require a Dedicated (enterprise) contract.
+
+| Tier | Key | price\_in | price\_out | Notes |
+|------|-----|-----------|------------|-------|
+| `standard` | `cerebras-gpt-oss-120b` | $0.35 | $0.75 | OpenAI OSS 120B; ~3,000 tok/s. Text-only. |
+| `premium` | `cerebras-qwen-3.8-27b` | $0.99 | $1.49 | Alibaba Qwen 3.8 27B; ~1,850 tok/s. Vision-capable (image inputs). |
+
+Populate the registry before first use: `python sync_cerebras_models.py --write` (needs `CEREBRAS_API_KEY`).
+
+
 ### Frontend (Doc Risk Auditor prototype)
 
 | Path | Purpose |
