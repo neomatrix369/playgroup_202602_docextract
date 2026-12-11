@@ -627,7 +627,7 @@ DOUBLEWORD_MODELS = {
         "multimodal": False,
         "modalities": ["text"],
         "tier":       "standard",       # TODO: verify
-        "price_in":   0.00, "price_out": 0.00,  # TODO: fill from pricing page
+        "price_in":   0.75, "price_out": 2.25,  # Async $/M, docs.doubleword.ai catalog
         "ctx":        1_048_000,
         "notes":      "",
         "auto_added": True,
@@ -637,7 +637,7 @@ DOUBLEWORD_MODELS = {
         "multimodal": False,
         "modalities": ["text"],
         "tier":       "standard",       # TODO: verify
-        "price_in":   0.00, "price_out": 0.00,  # TODO: fill from pricing page
+        "price_in":   0.12, "price_out": 0.48,  # Async $/M, docs.doubleword.ai catalog
         "ctx":        262_000,
         "notes":      "",
         "auto_added": True,
