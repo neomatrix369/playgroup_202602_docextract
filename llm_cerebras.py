@@ -22,8 +22,9 @@ add_file_logger("llm_cerebras_calls.log", name_filter=__name__)
 load_dotenv()
 
 BASE_URL = "https://api.cerebras.ai/v1"
-# Cerebras signals rate limits as 429 and overload as 503.
-RETRY_MARKERS = ("429", "503")
+# Cerebras signals rate limits as 429 and overload as 503. Transient network drops
+# ("Connection error.") also fail a row, so they are retried with the same backoff.
+RETRY_MARKERS = ("429", "503", "connection error")
 
 
 def _get_api_key() -> str:
@@ -39,7 +40,12 @@ def _get_api_key() -> str:
 
 def _get_client() -> OpenAI:
     """Create an OpenAI client pointed at the Cerebras endpoint."""
-    return OpenAI(base_url=BASE_URL, api_key=_get_api_key())
+    return OpenAI(
+        base_url=BASE_URL,
+        api_key=_get_api_key(),
+        timeout=60.0,
+        max_retries=2,
+    )
 
 
 def _resolve_api_model(model_name: str) -> str:
