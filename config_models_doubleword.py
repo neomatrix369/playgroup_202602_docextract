@@ -173,7 +173,7 @@ DOUBLEWORD_MODELS = {
         "multimodal": True,
         "modalities": ["text","image"],
         "tier":       "standard",
-        "price_in":   0.05, "price_out": 0.2,
+        "price_in":   0.11, "price_out": 0.75,
         "ctx":        262144,
         "intelligence": 43,
         "quantization": "FP8",
@@ -204,7 +204,7 @@ DOUBLEWORD_MODELS = {
         "multimodal": True,
         "modalities": ["text","image"],
         "tier":       "standard",
-        "price_in":   0.07, "price_out": 0.2,
+        "price_in":   0.09, "price_out": 0.26,
         "ctx":        256000,
         "intelligence": 39,
         "apis":       ["batch", "async", "realtime"],
@@ -293,7 +293,7 @@ DOUBLEWORD_MODELS = {
         "multimodal": True,
         "modalities": ["text","image"],
         "tier":       "standard",
-        "price_in":   0.1, "price_out": 0.4,
+        "price_in":   0.14, "price_out": 0.6,
         "ctx":        262144,
         "intelligence": 37.1,
         "quantization": "FP8",
@@ -362,7 +362,7 @@ DOUBLEWORD_MODELS = {
         "multimodal": True,
         "modalities": ["text","image"],
         "tier":       "standard",
-        "price_in":   0.1, "price_out": 0.4,
+        "price_in":   0.16, "price_out": 1.43,
         "ctx":        262144,
         "intelligence": 20.8,
         "quantization": "FP8",
@@ -409,7 +409,7 @@ DOUBLEWORD_MODELS = {
         "multimodal": True,
         "modalities": ["image","text"],
         "tier":       "budget",
-        "price_in":   0.05, "price_out": 0.05,
+        "price_in":   0.08, "price_out": 0.08,
         "ctx":        16384,
         "apis":       ["batch", "async"],
         "ocr":        True,
@@ -590,7 +590,7 @@ DOUBLEWORD_MODELS = {
         "multimodal": False,
         "modalities": ["text"],
         "tier":       "standard",       # TODO: verify from DW catalog
-        "price_in":   0.00, "price_out": 0.00,  # TODO: fill from DW catalog
+        "price_in":   0.12, "price_out": 0.48,  # Async (1h) $/M from DW API, 2026-12-11
         "ctx":        1_048_576,        # TODO: verify
         "notes":      "Oct 2026 update of DeepSeek-V4.1-Flash; verify pricing/modalities",
     },
@@ -599,7 +599,7 @@ DOUBLEWORD_MODELS = {
         "multimodal": False,
         "modalities": ["text"],
         "tier":       "standard",       # TODO: verify from DW catalog
-        "price_in":   0.00, "price_out": 0.00,  # TODO: fill from DW catalog
+        "price_in":   1.25, "price_out": 4.25,  # Async (1h) $/M from DW API, 2026-12-11
         "ctx":        262_000,          # TODO: verify
         "notes":      "Meta Muse Spark Open; verify pricing/tier/ctx",
     },
