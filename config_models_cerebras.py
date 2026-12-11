@@ -10,4 +10,27 @@ by hand once confirmed on https://www.cerebras.ai/pricing. Pricing is USD per 1M
 Until confirmed, price_in/price_out stay 0 and tier stays "unknown".
 """
 
-CEREBRAS_MODELS: dict[str, dict] = {}
+CEREBRAS_MODELS: dict[str, dict] = {
+    "cerebras-gpt-oss-120b": {
+        "model": 'gpt-oss-120b',
+        "multimodal": False,
+        "modalities": ['text'],
+        "tier": 'unknown',
+        "price_in": 0,
+        "price_out": 0,
+        "ctx": None,
+        "thinking_level": None,
+        "notes": 'Auto-added from Cerebras /v1/models; pricing and context to be confirmed',
+    },
+    "cerebras-qwen-3.8-27b": {
+        "model": 'qwen-3.8-27b',
+        "multimodal": False,
+        "modalities": ['text'],
+        "tier": 'unknown',
+        "price_in": 0,
+        "price_out": 0,
+        "ctx": None,
+        "thinking_level": None,
+        "notes": 'Auto-added from Cerebras /v1/models; pricing and context to be confirmed',
+    },
+}
