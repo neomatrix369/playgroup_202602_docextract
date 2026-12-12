@@ -430,7 +430,7 @@ Developer tier (self-serve, pay-as-you-go) exposes exactly two models via `/v1/m
 
 Populate the registry before first use: `python sync_cerebras_models.py --write` (needs `CEREBRAS_API_KEY`).
 
-**Latest run (2026-12-12):** `cerebras-qwen-3.8-27b` — 11 of 11 rows after retry, F1 0.947, $0.369 total. `cerebras-gpt-oss-120b` — 8 of 11 rows, F1 0.729, $0.019 total; rows lost to the per-minute token quota (429) and then connection errors after retries. The Cerebras developer tier's tokens-per-minute cap is the limiting factor for full coverage.
+**Latest run (2026-12-12):** `cerebras-qwen-3.8-27b` — 11 of 11 rows after retry, F1 0.947, $0.369 total. `cerebras-gpt-oss-120b` — 8 of 11 rows, F1 0.729, $0.019 total; rows lost to the per-minute token quota (429) and then connection errors after retries. The Cerebras developer tier's tokens-per-minute cap is the limiting factor for full coverage. Accepted at 8 of 11 for now; to finish later, run `python extractor.py cerebras-gpt-oss-120b --retry-failed` (re-calls only rows 5, 8, 10 and keeps the other 8).
 
 
 ### Frontend (Doc Risk Auditor prototype)

@@ -1,6 +1,6 @@
 # Cerebras lessons: follow-up slices
 
-**Status:** Not started. Execute only after the Cerebras runs are finished (gpt-oss-120b is at 8 of 11 rows; its last 3 rows are quota-blocked).
+**Status:** Not started. Decision: gpt-oss-120b is accepted at 8 of 11 rows for now. Rows 5, 8, 10 can be finished later with `python extractor.py cerebras-gpt-oss-120b --retry-failed`, which keeps the 8 good rows. Execute the slices after that decision.
 **Branch:** all slices go on `feat/cerebras-provider`. Never commit to `main`.
 **Why:** The Cerebras runs showed four gaps. Each slice below closes one gap. They are ordered by value. Each slice is small and can ship on its own.
 
