@@ -39,13 +39,13 @@ Browse results **without cloning** — mirrors of this repo’s playground on [n
 | OpenRouter | 46 | 33 | 13 | 0.788 | 0.946 | gemini-3-pro | 59.9/85 (71%) | 1,037.9 | 0.1584 |
 | V7 Go | 33 | 33 | 0 | 0.833 | 0.852 | gpt4-1† | 62.8/85 (74%) | 123.8 | 0.0000 |
 | Google | 12 | 12 | 0 | 0.940 | 0.944 | google-gemini-3.8-flash | 77.3/85 (91%) | 158.0 | 0.2620 |
-| Cerebras | 2 | 2 | 0 | 0.813 | 0.897 | cerebras-qwen-3.8-27b | 60.9/85 (72%) | 120.5 | 0.1627 |
+| Cerebras | 2 | 2 | 0 | 0.838 | 0.947 | cerebras-qwen-3.8-27b | 64.7/85 (76%) | 129.8 | 0.1943 |
 
 † Same short label as `score.py` / the playground; TSV filenames and `extraction_stats.csv` use the full id `v7-go-agent-v2__gpt4-1`. **V7 cost** stays **0** in these aggregates until you set `price_in` / `price_out` in `config_models_v7.py`; **`batch_id`** in CSV is synthetic — see [V7 Go — Timing and cost](#v7-go--timing-and-cost).
 
 Doubleword’s snapshot **average** F1 among active models (0.839) edges OpenRouter’s (0.788), and Doubleword holds the highest **single-model** F1 (`dw-muse-spark-open`, 0.948 — global #1). `dw-deepseek-v4-pro-0813` is 2nd (0.947); OpenRouter’s `gemini-3-pro` is 3rd (0.946); `kimi-k3` and `kimi-k2.6` rank 4th/5th (0.944). **Google (direct)** benchmarks **12 active models** averaging F1 **0.940** (no failures); `google-gemini-3.8-flash` ties at rank 6 (F1=0.944); new `dw-kimi-k3.1-pro` enters at rank 8 (F1=0.944). **V7** averages **0.833** F1 with **no** failed runs among the 33 scored files. OpenRouter’s average is still reduced by free-tier failures; Doubleword’s average cost per active model (~$0.079) is lower than OpenRouter’s (~$0.158). V7 dollar totals stay at zero until pricing is mirrored into config (see [Auto-Sync Pricing](#auto-sync-pricing)).
 
-**Cerebras** (2 models, both scored from one run each) ranks `cerebras-qwen-3.8-27b` at F1 0.897 (rank 59 of 108 in `python score.py`). It is one of the more expensive models per run ($0.306 vs the ~$0.079 Doubleword average). `cerebras-gpt-oss-120b` scores F1 0.729 but **3 of 11 rows failed** with Cerebras `token_quota_exceeded` (429) errors after 5 retries, so its F1 reflects 8 rows. `cerebras-qwen-3.8-27b` returned **no output for row 2** (no error logged), so its F1 reflects 10 rows. Both numbers are partial-coverage results; a clean re-run is needed before ranking them against full-coverage models.
+**Cerebras** (2 models, one run each) ranks `cerebras-qwen-3.8-27b` second overall at F1 0.947 (0.948 is `dw-muse-spark-open`), on 11 of 11 rows after a retry filled a blank row. It is one of the more expensive models per run ($0.369 vs the ~$0.079 Doubleword average). `cerebras-gpt-oss-120b` scores F1 0.729 on **8 of 11 rows**: its last 3 rows failed with Cerebras token-quota (429) errors and then dropped connections, even after retries, so its F1 is partial-coverage and not comparable with full-coverage models.
 
 Historical `gemini-2.0-flash`, `gemini-2.5-flash`, `gemini-3-flash`, and `gemini-3-pro` rows predate per-call usage capture, so their displayed time/cost values are estimates rather than measured spend.
 
@@ -430,7 +430,7 @@ Developer tier (self-serve, pay-as-you-go) exposes exactly two models via `/v1/m
 
 Populate the registry before first use: `python sync_cerebras_models.py --write` (needs `CEREBRAS_API_KEY`).
 
-**Latest run (2026-12-12):** `cerebras-qwen-3.8-27b` — 10 of 11 rows, F1 0.897, $0.306 total. `cerebras-gpt-oss-120b` — 8 of 11 rows, F1 0.729, $0.019 total; rows lost to the per-minute token quota (429) after retries. The Cerebras developer tier's tokens-per-minute cap is the limiting factor for full coverage.
+**Latest run (2026-12-12):** `cerebras-qwen-3.8-27b` — 11 of 11 rows after retry, F1 0.947, $0.369 total. `cerebras-gpt-oss-120b` — 8 of 11 rows, F1 0.729, $0.019 total; rows lost to the per-minute token quota (429) and then connection errors after retries. The Cerebras developer tier's tokens-per-minute cap is the limiting factor for full coverage.
 
 
 ### Frontend (Doc Risk Auditor prototype)
