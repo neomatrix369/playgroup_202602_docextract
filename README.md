@@ -27,7 +27,7 @@ Browse results **without cloning** — mirrors of this repo’s playground on [n
 
 ## Key Findings
 
-> **Provider aggregates below** match `python score.py` over every `data/*_dev_extracted__*.tsv` file present on **2026-12-11** (**139** scored runs: **46** counted as OpenRouter — 39 under `playgroup_dev_extracted__openrouter__*.tsv` plus **7** legacy paths without a provider segment, which `score.py` treats as OpenRouter — plus **48** Doubleword, **33** V7, and **12** Google). **Registries:** 39 OpenRouter keys, 42 Doubleword models (21 active, 21 `potentially_deprecated` — no longer in DW API; Async prices filled 2026-09-11 and re-checked against the live API `1h` tariff on 2026-12-11; 3 stubs auto-added: `dw-ergo`, `dw-minimax-m3.1-flash`, `dw-flint`), 32 V7 keys, 14 Google keys (12 active, 2 deprecated) — see `config_models_*.py`. Refresh numbers and [which-models-extracted-playground.html](which-models-extracted-playground.html) after new extractions: `python score.py` (check the printed **Provider summary**), then `python playground.py`.
+> **Provider aggregates below** match `python score.py` over every `data/*_dev_extracted__*.tsv` file present on **2026-12-11** (**141** scored runs: **46** counted as OpenRouter — 39 under `playgroup_dev_extracted__openrouter__*.tsv` plus **7** legacy paths without a provider segment, which `score.py` treats as OpenRouter — plus **48** Doubleword, **33** V7, **12** Google, and **2** Cerebras). **Registries:** 39 OpenRouter keys, 42 Doubleword models (21 active, 21 `potentially_deprecated` — no longer in DW API; Async prices filled 2026-09-11 and re-checked against the live API `1h` tariff on 2026-12-11; 3 stubs auto-added: `dw-ergo`, `dw-minimax-m3.1-flash`, `dw-flint`), 32 V7 keys, 14 Google keys (12 active, 2 deprecated), 2 Cerebras keys — see `config_models_*.py`. Refresh numbers and [which-models-extracted-playground.html](which-models-extracted-playground.html) after new extractions: `python score.py` (check the printed **Provider summary**), then `python playground.py`.
 
 **V7 Go** is a third extraction backend (optional). Completed runs write `data/playgroup_dev_extracted__v7__*.tsv`; `python score.py` and the playground score them like OpenRouter and Doubleword.
 
@@ -39,10 +39,13 @@ Browse results **without cloning** — mirrors of this repo’s playground on [n
 | OpenRouter | 46 | 33 | 13 | 0.788 | 0.946 | gemini-3-pro | 59.9/85 (71%) | 1,037.9 | 0.1584 |
 | V7 Go | 33 | 33 | 0 | 0.833 | 0.852 | gpt4-1† | 62.8/85 (74%) | 123.8 | 0.0000 |
 | Google | 12 | 12 | 0 | 0.940 | 0.944 | google-gemini-3.8-flash | 77.3/85 (91%) | 158.0 | 0.2620 |
+| Cerebras | 2 | 2 | 0 | 0.813 | 0.897 | cerebras-qwen-3.8-27b | 60.9/85 (72%) | 120.5 | 0.1627 |
 
 † Same short label as `score.py` / the playground; TSV filenames and `extraction_stats.csv` use the full id `v7-go-agent-v2__gpt4-1`. **V7 cost** stays **0** in these aggregates until you set `price_in` / `price_out` in `config_models_v7.py`; **`batch_id`** in CSV is synthetic — see [V7 Go — Timing and cost](#v7-go--timing-and-cost).
 
 Doubleword’s snapshot **average** F1 among active models (0.839) edges OpenRouter’s (0.788), and Doubleword holds the highest **single-model** F1 (`dw-muse-spark-open`, 0.948 — global #1). `dw-deepseek-v4-pro-0813` is 2nd (0.947); OpenRouter’s `gemini-3-pro` is 3rd (0.946); `kimi-k3` and `kimi-k2.6` rank 4th/5th (0.944). **Google (direct)** benchmarks **12 active models** averaging F1 **0.940** (no failures); `google-gemini-3.8-flash` ties at rank 6 (F1=0.944); new `dw-kimi-k3.1-pro` enters at rank 8 (F1=0.944). **V7** averages **0.833** F1 with **no** failed runs among the 33 scored files. OpenRouter’s average is still reduced by free-tier failures; Doubleword’s average cost per active model (~$0.079) is lower than OpenRouter’s (~$0.158). V7 dollar totals stay at zero until pricing is mirrored into config (see [Auto-Sync Pricing](#auto-sync-pricing)).
+
+**Cerebras** (2 models, both scored from one run each) ranks `cerebras-qwen-3.8-27b` at F1 0.897 (rank 59 of 108 in `python score.py`). It is one of the more expensive models per run ($0.306 vs the ~$0.079 Doubleword average). `cerebras-gpt-oss-120b` scores F1 0.729 but **3 of 11 rows failed** with Cerebras `token_quota_exceeded` (429) errors after 5 retries, so its F1 reflects 8 rows. `cerebras-qwen-3.8-27b` returned **no output for row 2** (no error logged), so its F1 reflects 10 rows. Both numbers are partial-coverage results; a clean re-run is needed before ranking them against full-coverage models.
 
 Historical `gemini-2.0-flash`, `gemini-2.5-flash`, `gemini-3-flash`, and `gemini-3-pro` rows predate per-call usage capture, so their displayed time/cost values are estimates rather than measured spend.
 
@@ -426,6 +429,8 @@ Developer tier (self-serve, pay-as-you-go) exposes exactly two models via `/v1/m
 | `premium` | `cerebras-qwen-3.8-27b` | $0.99 | $1.49 | Alibaba Qwen 3.8 27B; ~1,850 tok/s. Vision-capable (image inputs). |
 
 Populate the registry before first use: `python sync_cerebras_models.py --write` (needs `CEREBRAS_API_KEY`).
+
+**Latest run (2026-12-12):** `cerebras-qwen-3.8-27b` — 10 of 11 rows, F1 0.897, $0.306 total. `cerebras-gpt-oss-120b` — 8 of 11 rows, F1 0.729, $0.019 total; rows lost to the per-minute token quota (429) after retries. The Cerebras developer tier's tokens-per-minute cap is the limiting factor for full coverage.
 
 
 ### Frontend (Doc Risk Auditor prototype)
