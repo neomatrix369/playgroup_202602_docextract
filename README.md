@@ -237,7 +237,7 @@ python extractor.py --all-google
 # `python sync_cerebras_models.py --write`, which needs CEREBRAS_API_KEY)
 python extractor.py --all-cerebras
 
-# Re-submit only rows that failed in the previous run (merges back into existing output files)
+# Re-submit only rows that failed in the previous run (merges back into existing output files; Cerebras re-calls only error/blank rows)
 python extractor.py --retry-failed
 
 # Retry failed rows for specific Doubleword models only

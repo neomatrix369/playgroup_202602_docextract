@@ -48,7 +48,7 @@ python extractor.py --all-doubleword
 python extractor.py --all-v7
 python extractor.py --all-google
 
-# Retry failed rows from previous run
+# Retry failed rows from previous run (DW/V7 resubmit; Cerebras re-calls error/blank rows only)
 python extractor.py --retry-failed
 
 # V7: override template JSON for a run
