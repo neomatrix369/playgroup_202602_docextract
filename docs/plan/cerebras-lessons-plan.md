@@ -1,7 +1,7 @@
 # Cerebras lessons: follow-up slices
 
 **Status:** Not started. Execute only after the Cerebras runs are finished (gpt-oss-120b is at 8 of 11 rows; its last 3 rows are quota-blocked).
-**Branch:** `feat/cerebras-provider` (or a new branch per slice, off `main` once merged). Never commit to `main`.
+**Branch:** all slices go on `feat/cerebras-provider`. Never commit to `main`.
 **Why:** The Cerebras runs showed four gaps. Each slice below closes one gap. They are ordered by value. Each slice is small and can ship on its own.
 
 ## Slice order
