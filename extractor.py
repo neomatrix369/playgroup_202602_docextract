@@ -489,8 +489,31 @@ def _run_google(model_short_name):
 #  Cerebras backend (direct API, synchronous per-row — mirrors Google)
 # ═══════════════════════════════════════════════════════════════════
 
-def _run_cerebras(model_short_name):
-    """Run extraction for one Cerebras Gemini model. Returns status: 'completed', 'skipped', or 'failed'."""
+def _cerebras_failed_row_indices(tsv_lines: list[str]) -> set[int]:
+    """Row indices to retry: an error line, or a blank line (no values and no recorded error)."""
+    return {i for i, line in enumerate(tsv_lines) if not line or line.startswith("error=")}
+
+
+def _cerebras_tsv_counts(tsv_lines: list[str]) -> tuple[int, int, dict[str, int]]:
+    """Rows with values, empty rows, and per-field fill counts for a Cerebras TSV."""
+    rows_with_values = 0
+    field_counts: dict[str, int] = {}
+    for line in tsv_lines:
+        keys = [pair.split("=", 1)[0] for pair in line.split("\t") if "=" in pair and not pair.startswith("error=")]
+        if not keys:
+            continue
+        rows_with_values += 1
+        for key in keys:
+            field_counts[key] = field_counts.get(key, 0) + 1
+    return rows_with_values, len(tsv_lines) - rows_with_values, field_counts
+
+
+def _run_cerebras(model_short_name, retry_failed=False):
+    """Run extraction for one Cerebras model. Returns status: 'completed', 'skipped', or 'failed'.
+
+    With retry_failed=True and an existing TSV, only error/blank rows are re-called; good rows are kept
+    as-is and the cumulative stats and call log are extended rather than replaced.
+    """
     model_cfg = CEREBRAS_MODELS[model_short_name]
     model = model_cfg["model"]
     multimodal = model_cfg["multimodal"]
@@ -498,10 +521,21 @@ def _run_cerebras(model_short_name):
     out_filename = f"data/playgroup_dev_extracted__cerebras__{model_short_name}.tsv"
     tmp_filename = out_filename + ".tmp"
 
+    retry_rows = None  # None = call every row
+    prior_tsv_lines: list[str] = []
     if os.path.exists(out_filename):
-        log.warning("[Cerebras] Skipping {} {}: {} already exists",
-                    model_short_name, _mod_tag(multimodal), out_filename)
-        return "skipped"
+        if not retry_failed:
+            log.warning("[Cerebras] Skipping {} {}: {} already exists",
+                        model_short_name, _mod_tag(multimodal), out_filename)
+            return "skipped"
+        with open(out_filename) as f:
+            prior_tsv_lines = [line.rstrip("\n") for line in f]
+        retry_rows = _cerebras_failed_row_indices(prior_tsv_lines)
+        if not retry_rows:
+            log.info("[Cerebras] Nothing to retry for {}: every row already has values", model_short_name)
+            return "skipped"
+        log.info("[Cerebras] Retrying {} failed row(s) for {}: {}",
+                 len(retry_rows), model_short_name, sorted(retry_rows))
 
     log.info("[Cerebras] Model: {} ({}) {}", model_short_name, model, _mod_tag(multimodal))
     log.info("[Cerebras] Output: {}", out_filename)
@@ -509,9 +543,6 @@ def _run_cerebras(model_short_name):
     price_in = model_cfg.get("price_in", 0)
     price_out = model_cfg.get("price_out", 0)
 
-    rows_with_values = 0
-    rows_empty = 0
-    field_counts = {}
     total_elapsed_secs = 0.0
     total_prompt_tokens = 0
     total_completion_tokens = 0
@@ -524,6 +555,10 @@ def _run_cerebras(model_short_name):
         for row_num, row in enumerate(reader):
             assert len(row) == 6, f"Expected 6 cols, got {len(row)} in row {row_num}"
             pdf_filename, _keys, _text_djvu2hocr, _text_tesseract411, _text_tesseractmarch2020, text_combined = row
+
+            if retry_rows is not None and row_num not in retry_rows:
+                outfile.write(prior_tsv_lines[row_num] + "\n")
+                continue
 
             log.info("[Cerebras] Processing row {}: {}", row_num, pdf_filename)
             call_log_base = {
@@ -544,7 +579,6 @@ def _run_cerebras(model_short_name):
                 error_msg = sanitize_error_message(str(e)).replace("\t", " ").replace("\n", " ")
                 line = f"error={error_msg}"
                 outfile.write(line + "\n")
-                rows_empty += 1
                 log.error("[Cerebras] -> ERROR: {}", error_msg[:120])
                 call_log_rows.append({**call_log_base, "status": "error", "elapsed_secs": 0,
                                       "prompt_tokens": 0, "completion_tokens": 0, "cost_usd": 0,
@@ -561,12 +595,8 @@ def _run_cerebras(model_short_name):
             outfile.write(line + "\n")
 
             if fields:
-                rows_with_values += 1
                 log.info("  [Cerebras] -> {}  [{}s, ${:.6f}]", line[:100], result['elapsed_secs'], row_cost)
-                for key in fields:
-                    field_counts[key] = field_counts.get(key, 0) + 1
             else:
-                rows_empty += 1
                 log.warning("  [Cerebras] -> (no values extracted)  [{}s]", result['elapsed_secs'])
 
             call_log_rows.append({**call_log_base, "status": "ok" if fields else "empty",
@@ -578,6 +608,20 @@ def _run_cerebras(model_short_name):
                                   "error": ""})
         outfile.flush()
 
+    with open(tmp_filename) as f:
+        merged_lines = [line.rstrip("\n") for line in f]
+    rows_with_values, rows_empty, field_counts = _cerebras_tsv_counts(merged_lines)
+
+    prior_call_rows: list[dict] = []
+    if retry_rows is not None:
+        # A retry adds to the earlier run's spend and call history; it never replaces them.
+        prior_call_rows = _matching_evidence_rows(CALL_LOG_FILENAME, "Cerebras", model_short_name)
+        prior_stats = next(iter(_matching_evidence_rows(STATS_FILENAME, "Cerebras", model_short_name)), {})
+        total_elapsed_secs += float(prior_stats.get("total_elapsed_secs") or 0)
+        total_prompt_tokens += int(float(prior_stats.get("total_prompt_tokens") or 0))
+        total_completion_tokens += int(float(prior_stats.get("total_completion_tokens") or 0))
+        total_cost_usd += float(prior_stats.get("total_cost_usd") or 0)
+
     _print_summary("Cerebras", model_short_name, multimodal, rows_with_values, rows_empty, field_counts,
                    total_elapsed_secs, total_prompt_tokens, total_completion_tokens, total_cost_usd)
     stats_row = _stats_row("Cerebras", model_short_name, model_cfg, rows_with_values + rows_empty,
@@ -587,12 +631,10 @@ def _run_cerebras(model_short_name):
                      "price_in", "price_out", "ctx", "total", "rows_with_values", "rows_empty",
                      "total_elapsed_secs", "total_prompt_tokens", "total_completion_tokens", "total_cost_usd",
                      "avg_secs_per_row", "avg_cost_per_row"] + ALL_FIELDS + ["batch_id"])
-    _atomic_upsert_rows(CALL_LOG_FILENAME, CALL_LOG_FIELDS, "Cerebras", model_short_name, call_log_rows)
+    _atomic_upsert_rows(CALL_LOG_FILENAME, CALL_LOG_FIELDS, "Cerebras", model_short_name,
+                        prior_call_rows + call_log_rows)
     _atomic_upsert_rows(STATS_FILENAME, stats_fields, "Cerebras", model_short_name, [stats_row])
-    all_errors = all(row["status"] == "error" for row in call_log_rows)
-    with open(tmp_filename) as f:
-        all_error_lines = all(line.startswith("error=") for line in f)
-    if rows_with_values == 0 or all_errors or all_error_lines:
+    if rows_with_values == 0:
         raise RuntimeError(f"[Cerebras] '{model_short_name}' produced no usable rows; preserved temporary output and stopped before scoring")
     os.replace(tmp_filename, out_filename)
     return "completed"
@@ -2047,7 +2089,7 @@ async def main():
     parser.add_argument("--completion-window", default="1h", choices=["1h", "24h"],
                         help="Doubleword batch completion window (default: 1h)")
     parser.add_argument("--retry-failed", action="store_true",
-                        help="Re-submit only failed rows from previous Doubleword or V7 runs and merge results")
+                        help="Re-run only failed rows (Doubleword, V7 batch resubmit; Cerebras re-calls error/blank rows) and merge results")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--all-doubleword", action="store_true",
                        help="Run only Doubleword models")
@@ -2166,7 +2208,7 @@ async def main():
         log.info("Starting Cerebras ({} models)", len(cerebras_models))
         log.info("-" * 60)
         for model_short_name in cerebras_models:
-            status = _run_cerebras(model_short_name)
+            status = _run_cerebras(model_short_name, retry_failed=args.retry_failed)
             all_statuses[("cerebras", model_short_name)] = status or "failed"
 
     # Run Doubleword models — either full run or retry-failed-rows only
